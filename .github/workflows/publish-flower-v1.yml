@@ -1,0 +1,48 @@
+name: Publish Flower v1.0.0
+on:
+  push:
+    branches: [publish/flower-v1-0-0]
+permissions:
+  contents: write
+concurrency:
+  group: flower-release-v1-0-0
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: carry-yu-0239/flower
+      BASE: 07d7175145bcc75e183e4e823c2d2b680d4c998d
+    steps:
+      - name: Fetch and verify existing render files
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_media="https://media.githubusercontent.com/media/$GH_REPO/$BASE"
+          base_raw="https://raw.githubusercontent.com/$GH_REPO/$BASE"
+          mkdir assets
+          cd assets
+          curl -fLsS "$base_raw/SHA256SUMS.txt" -o SHA256SUMS.txt
+          for f in flower-1080p.mp4 flower-720p.mp4 flower-master.mp4.part01 flower-master.mp4.part02; do
+            curl -fLsS --retry 2 --connect-timeout 20 --max-time 900 "$base_media/video/$f" -o "$f"
+          done
+          sha256sum --strict -c SHA256SUMS.txt
+          curl -fLsS "$base_raw/artwork/%E5%B0%8F%E9%95%87%E9%87%8C%E7%9A%84%E8%8A%B1.srt" -o flower.zh-CN.srt
+          grep -q -- '-->' flower.zh-CN.srt
+          sha256sum flower.zh-CN.srt >> SHA256SUMS.txt
+      - name: Upload and publish verified assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd assets
+          tag=v1.0.0
+          gh release create "$tag" --draft --target "$BASE" --title '《小镇里的花》· 花冠' --notes $'含高码率母版、1080p 高清版、720p 轻量版，以及独立简体中文字幕。\n\n母版因单文件大小限制分为两卷。请下载两卷，按顺序合并：\n\n`cat flower-master.mp4.part01 flower-master.mp4.part02 > flower-master.mp4`\n\nWindows 命令提示符：`copy /b flower-master.mp4.part01+flower-master.mp4.part02 flower-master.mp4`。\n\n附件 SHA-256 见 SHA256SUMS.txt。'
+          for f in flower-1080p.mp4 flower-720p.mp4 flower-master.mp4.part01 flower-master.mp4.part02 flower.zh-CN.srt SHA256SUMS.txt; do
+            gh release upload "$tag" "$f"
+          done
+          gh release view "$tag" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' | sort > /tmp/flower-remote
+          ls -1 | LC_ALL=C sort > /tmp/flower-local
+          diff /tmp/flower-local /tmp/flower-remote
+          gh release edit "$tag" --draft=false
