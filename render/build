@@ -1,0 +1,1 @@
+g++ main.cpp -ffast-math -fno-math-errno -march=native -O3 -Wno-narrowing -DRES=$1 -o run$1

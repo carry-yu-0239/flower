@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+for i in 0 845 1690 2533 3140 3741 4410 5060 5692 6435 7178;do
+while ! test -f prog$i || ! grep -q 'progress=end' prog$i;do sleep 2; done
+sleep 1
+if ! test -f small$i.mp4;then
+nice -n 5 ffmpeg -y -nostdin -loglevel error -threads 2 -i part$i.mp4 -filter_complex_threads 1 -filter_complex "[0:v]split=2[high][a];[a]scale=1280:720:flags=bicubic[small]" -map '[high]' -c:v libx264 -threads 2 -preset veryfast -g 96 -b:v 9750k -maxrate 15500k -bufsize 19000k -color_primaries bt709 -color_trc bt709 -colorspace bt709 high$i.mp4 -map '[small]' -c:v libx264 -threads 2 -preset veryfast -g 96 -b:v 2850k -maxrate 4900k -bufsize 6000k -color_primaries bt709 -color_trc bt709 -colorspace bt709 -progress red$i small$i.mp4
+echo reduced $i
+fi
+done
