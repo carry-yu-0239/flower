@@ -4,7 +4,21 @@
 
 ![花冠](artwork/花冠.jpg)
 
-[下载成片](https://github.com/carry-yu-0239/flower/releases/tag/v1.0.0)。Release 包含 1080p、720p 和高码率版。视频内置可选简体中文字幕。[字幕文件](artwork/小镇里的花.srt)也可以单独下载。
+## 下载成片
+
+- [1080p 高清版（398 MB）](https://media.githubusercontent.com/media/carry-yu-0239/flower/main/video/flower-1080p.mp4)
+- [720p 轻量版（125 MB）](https://media.githubusercontent.com/media/carry-yu-0239/flower/main/video/flower-720p.mp4)
+- 高码率版（2.3 GB）分为[第一卷](https://media.githubusercontent.com/media/carry-yu-0239/flower/main/video/flower-master.mp4.part01)和[第二卷](https://media.githubusercontent.com/media/carry-yu-0239/flower/main/video/flower-master.mp4.part02)
+
+视频存储在 Git LFS 中。也可以安装 Git LFS 后执行 `git lfs pull` 获取。视频内置可选简体中文字幕，也可单独下载[字幕文件](artwork/小镇里的花.srt)。
+
+将高码率版的两个分卷下载到同一目录，再按顺序合并。
+
+```bash
+cat flower-master.mp4.part01 flower-master.mp4.part02 > flower-master.mp4
+```
+
+Windows 命令提示符可用 `copy /b flower-master.mp4.part01+flower-master.mp4.part02 flower-master.mp4`。视频及分卷的 SHA-256 校验值见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 
 ## 重新渲染
 
